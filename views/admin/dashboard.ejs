@@ -1,0 +1,237 @@
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">
+            <i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard
+        </h1>
+        <div>
+            <span class="badge bg-primary">
+                <i class="fas fa-clock me-1"></i>
+                <%= new Date().toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                }) %>
+            </span>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="card border-primary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title text-primary">Users</h5>
+                            <h2 class="display-6 fw-bold"><%= stats.users %></h2>
+                            <p class="text-muted mb-0">Total registered users</p>
+                        </div>
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-users fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/admin/users" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>View Users
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card border-success">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title text-success">Vacancies</h5>
+                            <h2 class="display-6 fw-bold"><%= stats.vacancies %></h2>
+                            <p class="text-muted mb-0">Total job vacancies</p>
+                        </div>
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-briefcase fa-2x text-success"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/admin/vacancies" class="btn btn-sm btn-outline-success">
+                            <i class="fas fa-eye me-1"></i>View Vacancies
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3">
+            <div class="card border-info">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title text-info">Applications</h5>
+                            <h2 class="display-6 fw-bold"><%= stats.applications %></h2>
+                            <p class="text-muted mb-0">Total applications</p>
+                        </div>
+                        <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                            <i class="fas fa-file-alt fa-2x text-info"></i>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <a href="/admin/applications" class="btn btn-sm btn-outline-info">
+                            <i class="fas fa-eye me-1"></i>View Applications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    <div class="row">
+        <div class="col-lg-8 mb-4">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Applications
+                    </h5>
+                    <a href="/admin/applications" class="btn btn-sm btn-outline-primary">
+                        View All
+                    </a>
+                </div>
+                <div class="card-body p-0">
+                    <% if (recentApplications.length > 0) { %>
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Job Position</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% recentApplications.forEach(function(application) { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-2" 
+                                                 style="width: 32px; height: 32px;">
+                                                <i class="fas fa-user"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold"><%= application.user.name %></div>
+                                                <small class="text-muted"><%= application.user.email %></small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="fw-bold"><%= application.vacancy.title %></div>
+                                        <small class="text-muted"><%= application.vacancy.company %></small>
+                                    </td>
+                                    <td>
+                                        <% const statusColors = {
+                                            'PENDING': 'warning',
+                                            'REVIEWED': 'info',
+                                            'ACCEPTED': 'success',
+                                            'REJECTED': 'danger'
+                                        } %>
+                                        <span class="badge bg-<%= statusColors[application.status] %>">
+                                            <%= application.status %>
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <%= new Date(application.createdAt).toLocaleDateString() %>
+                                    </td>
+                                    <td>
+                                        <a href="/admin/applications?search=<%= application.user.name %>" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <% }); %>
+                            </tbody>
+                        </table>
+                    </div>
+                    <% } else { %>
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No applications yet</p>
+                    </div>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Users -->
+        <div class="col-lg-4 mb-4">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-user-plus me-2"></i>Recent Users
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <% if (recentUsers.length > 0) { %>
+                    <div class="list-group list-group-flush">
+                        <% recentUsers.forEach(function(user) { %>
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-bold"><%= user.name %></div>
+                                    <small class="text-muted"><%= user.email %></small>
+                                </div>
+                                <div>
+                                    <span class="badge bg-<%= user.role === 'ADMIN' ? 'danger' : 'success' %>">
+                                        <%= user.role %>
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    <i class="fas fa-clock me-1"></i>
+                                    Joined <%= new Date(user.createdAt).toLocaleDateString() %>
+                                </small>
+                            </div>
+                        </div>
+                        <% }); %>
+                    </div>
+                    <% } else { %>
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No users yet</p>
+                    </div>
+                    <% } %>
+                </div>
+                <div class="card-footer bg-white">
+                    <a href="/admin/users" class="btn btn-sm btn-outline-primary w-100">
+                        View All Users
+                    </a>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="/admin/vacancies/new" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Add New Vacancy
+                        </a>
+                        <a href="/admin/users/new" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add New User
+                        </a>
+                        <a href="/admin/applications" class="btn btn-outline-info">
+                            <i class="fas fa-file-alt me-2"></i>Manage Applications
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

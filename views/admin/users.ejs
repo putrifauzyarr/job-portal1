@@ -1,0 +1,253 @@
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2">
+            <i class="fas fa-users me-2"></i>Users Management
+        </h1>
+        <a href="/admin/users/new" class="btn btn-primary">
+            <i class="fas fa-user-plus me-2"></i>Add New User
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label">Search</label>
+                    <input type="text" 
+                           class="form-control" 
+                           id="search" 
+                           name="search" 
+                           placeholder="Search by name or email"
+                           value="<%= search || '' %>">
+                </div>
+                <div class="col-md-3">
+                    <label for="role" class="form-label">Role</label>
+                    <select class="form-select" id="role" name="role">
+                        <option value="">All Roles</option>
+                        <option value="ADMIN" <%= role === 'ADMIN' ? 'selected' : '' %>>Admin</option>
+                        <option value="MEMBER" <%= role === 'MEMBER' ? 'selected' : '' %>>Member</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sort" class="form-label">Sort By</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="newest">Newest First</option>
+                        <option value="oldest">Oldest First</option>
+                        <option value="name_asc">Name (A-Z)</option>
+                        <option value="name_desc">Name (Z-A)</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="d-grid w-100">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter me-2"></i>Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Users List (<%= pagination.total || 0 %>)</h5>
+            <div>
+                <span class="text-muted me-3">
+                    Page <%= pagination.page || 1 %> of <%= pagination.pages || 1 %>
+                </span>
+            </div>
+        </div>
+        
+        <% if (users && users.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Applications</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% users.forEach(function(user) { %>
+                    <tr>
+                        <td>#<%= user.id %></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center me-3" 
+                                     style="width: 40px; height: 40px;">
+                                    <i class="fas fa-user"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold"><%= user.name %></div>
+                                    <small class="text-muted"><%= user.email %></small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-<%= user.role === 'ADMIN' ? 'danger' : 'success' %>">
+                                <%= user.role %>
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">
+                                <%= user._count && user._count.applications ? user._count.applications : 0 %> applications
+                            </span>
+                        </td>
+                        <td>
+                            <%= new Date(user.createdAt).toLocaleDateString() %>
+                            <br>
+                            <small class="text-muted">
+                                <%= new Date(user.createdAt).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}) %>
+                            </small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="/admin/users/<%= user.id %>/edit" 
+                                   class="btn btn-outline-primary" 
+                                   title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <% if (user.role !== 'ADMIN' || (locals.user && user.id !== locals.user.id)) { %>
+                                <button type="button" 
+                                        class="btn btn-outline-danger delete-user-btn" 
+                                        title="Delete"
+                                        data-user-id="<%= user.id %>"
+                                        data-user-name="<%= user.name %>">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                                <% } %>
+                            </div>
+                        </td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <% if (pagination.pages > 1) { %>
+        <div class="card-footer bg-white">
+            <nav aria-label="Page navigation">
+                <ul class="pagination justify-content-center mb-0">
+                    <% if (pagination.page > 1) { %>
+                    <li class="page-item">
+                        <a class="page-link" 
+                           href="?page=<%= pagination.page - 1 %><%= search ? '&search=' + search : '' %><%= role ? '&role=' + role : '' %>">
+                            Previous
+                        </a>
+                    </li>
+                    <% } %>
+                    
+                    <% for (let i = 1; i <= pagination.pages; i++) { %>
+                    <li class="page-item <%= pagination.page === i ? 'active' : '' %>">
+                        <a class="page-link" 
+                           href="?page=<%= i %><%= search ? '&search=' + search : '' %><%= role ? '&role=' + role : '' %>">
+                            <%= i %>
+                        </a>
+                    </li>
+                    <% } %>
+                    
+                    <% if (pagination.page < pagination.pages) { %>
+                    <li class="page-item">
+                        <a class="page-link" 
+                           href="?page=<%= pagination.page + 1 %><%= search ? '&search=' + search : '' %><%= role ? '&role=' + role : '' %>">
+                            Next
+                        </a>
+                    </li>
+                    <% } %>
+                </ul>
+            </nav>
+        </div>
+        <% } %>
+        
+        <% } else { %>
+        <div class="card-body">
+            <div class="text-center py-5">
+                <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                <h5 class="text-muted">No users found</h5>
+                <p class="text-muted">Try adjusting your search filters</p>
+                <a href="/admin/users" class="btn btn-outline-primary">
+                    <i class="fas fa-redo me-2"></i>Reset Filters
+                </a>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Event delegation for delete buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-user-btn')) {
+            const button = e.target.closest('.delete-user-btn');
+            const userId = button.getAttribute('data-user-id');
+            const userName = button.getAttribute('data-user-name');
+            
+            if (confirm(`Are you sure you want to delete user "${userName}"?\n\nThis action cannot be undone.`)) {
+                deleteUser(userId);
+            }
+        }
+    });
+});
+
+function deleteUser(userId) {
+    const token = localStorage.getItem('jwt_token');
+    
+    fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast(data.message, 'success');
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            showToast(data.error || 'Failed to delete user', 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Delete error:', error);
+        showToast('An error occurred while deleting user', 'danger');
+    });
+}
+
+// Simple toast function
+function showToast(message, type = 'info') {
+    // Remove existing toasts
+    document.querySelectorAll('.custom-toast').forEach(toast => toast.remove());
+    
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `custom-toast toast align-items-center text-white bg-${type} border-0 position-fixed bottom-0 end-0 m-3`;
+    toast.style.zIndex = '1060';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'} me-2"></i>
+                ${message}
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // Auto remove after 5 seconds
+    setTimeout(() => {
+        toast.remove();
+    }, 5000);
+}
+</script>

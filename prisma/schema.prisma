@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(MEMBER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  applications Application[]
+}
+
+model Vacancy {
+  id           Int         @id @default(autoincrement())
+  title        String
+  company      String
+  location     String
+  salary       String?
+  description  String
+  requirements String
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  applications Application[]
+}
+
+model Application {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  vacancyId Int
+  status    ApplicationStatus @default(PENDING)
+  coverLetter String?
+  resume     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  user    User    @relation(fields: [userId], references: [id])
+  vacancy Vacancy @relation(fields: [vacancyId], references: [id])
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum ApplicationStatus {
+  PENDING
+  REVIEWED
+  ACCEPTED
+  REJECTED
+}

@@ -1,0 +1,167 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h1 class="h4 mb-0">
+                        <i class="fas fa-briefcase me-2"></i>
+                        <%= vacancy ? 'Edit Vacancy' : 'Add New Vacancy' %>
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <form action="<%= vacancy ? `/admin/vacancies/${vacancy.id}/edit` : '/admin/vacancies/new' %>" method="POST">
+                        <% if (vacancy) { %>
+                        <input type="hidden" name="_method" value="PUT">
+                        <% } %>
+                        
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label for="title" class="form-label">Job Title *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="title" 
+                                       name="title" 
+                                       value="<%= vacancy ? vacancy.title : '' %>"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="company" class="form-label">Company *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="company" 
+                                       name="company" 
+                                       value="<%= vacancy ? vacancy.company : '' %>"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="location" class="form-label">Location *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="location" 
+                                       name="location" 
+                                       value="<%= vacancy ? vacancy.location : '' %>"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="salary" class="form-label">Salary (Optional)</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="salary" 
+                                       name="salary" 
+                                       value="<%= vacancy ? vacancy.salary : '' %>"
+                                       placeholder="e.g., Rp 10.000.000 - Rp 15.000.000">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="description" class="form-label">Job Description *</label>
+                            <textarea class="form-control" 
+                                      id="description" 
+                                      name="description" 
+                                      rows="5" 
+                                      required><%= vacancy ? vacancy.description : '' %></textarea>
+                            <small class="form-text text-muted">Describe the job responsibilities</small>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="requirements" class="form-label">Requirements *</label>
+                            <textarea class="form-control" 
+                                      id="requirements" 
+                                      name="requirements" 
+                                      rows="5" 
+                                      required><%= vacancy ? vacancy.requirements : '' %></textarea>
+                            <small class="form-text text-muted">List the required skills and qualifications</small>
+                        </div>
+                        
+                        <% if (vacancy) { %>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" 
+                                           type="checkbox" 
+                                           id="isActive" 
+                                           name="isActive" 
+                                           <%= vacancy.isActive ? 'checked' : '' %>>
+                                    <label class="form-check-label" for="isActive">
+                                        Active Vacancy
+                                    </label>
+                                </div>
+                                <small class="form-text text-muted">
+                                    When inactive, the vacancy won't be visible to job seekers
+                                </small>
+                            </div>
+                        </div>
+                        <% } %>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="/admin/vacancies" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Vacancies
+                            </a>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>
+                                    <%= vacancy ? 'Update Vacancy' : 'Create Vacancy' %>
+                                </button>
+                                <% if (vacancy) { %>
+                                <button type="button" 
+                                        class="btn btn-danger delete-vacancy-btn"
+                                        data-vacancy-id="<%= vacancy.id %>"
+                                        data-vacancy-title="<%= vacancy.title %>">
+                                    <i class="fas fa-trash me-2"></i>Delete
+                                </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Event delegation for delete buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-vacancy-btn')) {
+            const button = e.target.closest('.delete-vacancy-btn');
+            const vacancyId = button.getAttribute('data-vacancy-id');
+            const vacancyTitle = button.getAttribute('data-vacancy-title');
+            
+            if (confirm(`Are you sure you want to delete vacancy "${vacancyTitle}"?\n\nThis will also delete all associated applications.`)) {
+                deleteVacancy(vacancyId);
+            }
+        }
+    });
+});
+
+function deleteVacancy(vacancyId) {
+    const token = localStorage.getItem('jwt_token');
+    
+    fetch(`/api/vacancies/${vacancyId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '/admin/vacancies';
+        } else {
+            alert(data.error || 'Failed to delete vacancy');
+        }
+    })
+    .catch(error => {
+        console.error('Delete error:', error);
+        alert('An error occurred while deleting vacancy');
+    });
+}
+</script>

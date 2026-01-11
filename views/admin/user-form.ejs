@@ -1,0 +1,201 @@
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h1 class="h4 mb-0">
+                        <i class="fas fa-user-edit me-2"></i>
+                        <%= user ? 'Edit User' : 'Add New User' %>
+                    </h1>
+                </div>
+                <div class="card-body">
+                    <form action="<%= user ? `/admin/users/${user.id}/edit` : '/admin/users/new' %>" method="POST">
+                        <% if (user) { %>
+                        <input type="hidden" name="_method" value="PUT">
+                        <% } %>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="name" class="form-label">Full Name *</label>
+                                <input type="text" 
+                                       class="form-control" 
+                                       id="name" 
+                                       name="name" 
+                                       value="<%= user ? user.name : '' %>"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="email" class="form-label">Email Address *</label>
+                                <input type="email" 
+                                       class="form-control" 
+                                       id="email" 
+                                       name="email" 
+                                       value="<%= user ? user.email : '' %>"
+                                       required>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="role" class="form-label">Role *</label>
+                                <select class="form-select" id="role" name="role" required>
+                                    <option value="MEMBER" <%= user && user.role === 'MEMBER' ? 'selected' : '' %>>Member</option>
+                                    <option value="ADMIN" <%= user && user.role === 'ADMIN' ? 'selected' : '' %>>Admin</option>
+                                </select>
+                            </div>
+                            
+                            <% if (!user) { %>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       minlength="6"
+                                       required>
+                                <small class="form-text text-muted">Minimum 6 characters</small>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirmPassword" 
+                                       name="confirmPassword" 
+                                       minlength="6"
+                                       required>
+                            </div>
+                            <% } else { %>
+                            <div class="col-md-6">
+                                <label for="password" class="form-label">New Password (optional)</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="password" 
+                                       name="password" 
+                                       minlength="6">
+                                <small class="form-text text-muted">Leave blank to keep current password</small>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                <input type="password" 
+                                       class="form-control" 
+                                       id="confirmPassword" 
+                                       name="confirmPassword" 
+                                       minlength="6">
+                            </div>
+                            <% } %>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="/admin/users" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Back to Users
+                            </a>
+                            <div class="btn-group">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>
+                                    <%= user ? 'Update User' : 'Create User' %>
+                                </button>
+                                <% if (user && (!locals.user || user.id !== locals.user.id)) { %>
+                                <button type="button" 
+                                        class="btn btn-danger delete-user-btn"
+                                        data-user-id="<%= user.id %>"
+                                        data-user-name="<%= user.name %>">
+                                    <i class="fas fa-trash me-2"></i>Delete
+                                </button>
+                                <% } %>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <% if (user) { %>
+            <!-- User Stats -->
+            <div class="card mt-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>User Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold text-primary">0</div>
+                            <small class="text-muted">Total Applications</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold text-warning">0</div>
+                            <small class="text-muted">Pending</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold text-info">0</div>
+                            <small class="text-muted">Reviewed</small>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <div class="display-6 fw-bold text-success">0</div>
+                            <small class="text-muted">Accepted</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Event delegation for delete buttons
+    document.addEventListener('click', function(e) {
+        if (e.target.closest('.delete-user-btn')) {
+            const button = e.target.closest('.delete-user-btn');
+            const userId = button.getAttribute('data-user-id');
+            const userName = button.getAttribute('data-user-name');
+            
+            if (confirm(`Are you sure you want to delete user "${userName}"?\n\nThis action cannot be undone.`)) {
+                deleteUser(userId);
+            }
+        }
+    });
+
+    // Password confirmation validation
+    const form = document.querySelector('form');
+    const password = document.getElementById('password');
+    const confirmPassword = document.getElementById('confirmPassword');
+    
+    if (form && password && confirmPassword) {
+        form.addEventListener('submit', function(event) {
+            if (password.value && confirmPassword.value && password.value !== confirmPassword.value) {
+                event.preventDefault();
+                alert('Passwords do not match!');
+                confirmPassword.focus();
+            }
+        });
+    }
+});
+
+function deleteUser(userId) {
+    fetch(`/api/admin/users/${userId}`, {
+        method: 'DELETE',
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('jwt_token')}`
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(data.message);
+            window.location.href = '/admin/users';
+        } else {
+            alert(data.error || 'Failed to delete user');
+        }
+    })
+    .catch(error => {
+        console.error('Delete error:', error);
+        alert('An error occurred while deleting user');
+    });
+}
+</script>
